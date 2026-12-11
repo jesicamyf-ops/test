@@ -1562,8 +1562,7 @@
     }
 
     function openNameModal() {
-      document.getElementById('nameTextarea').value = students.map(s => s.name).join('
-');
+    document.getElementById('nameTextarea').value = students.map(s => s.name).join('\n');
       document.getElementById('nameModal').classList.add('show');
     }
 
