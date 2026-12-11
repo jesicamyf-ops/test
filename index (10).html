@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>35人班級記錄表（雲端同步版）</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --card: #ffffff;
+      --primary: #4f86b8;
+      --primary-dark: #34628c;
+      --accent: #f29e4c;
+      --accent-soft: #fff2e3;
+      --danger: #e05a47;
+      --danger-soft: #fde7e4;
+      --success: #2a9d8f;
+      --success-soft: #e0f5f2;
+      --purple: #7b61ff;
+      --purple-soft: #efecff;
+      --teal: #1d8a99;
+      --teal-soft: #e0f4f7;
+      --rose: #d95d90;
+      --rose-soft: #fde8f1;
+      --text: #2f2f2f;
+      --muted: #6b6b6b;
+      --border: #e5ddd2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .title-area {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+    }
+
+    .sync-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sync-status.ok { color: var(--success); }
+    .sync-status.busy { color: var(--accent); }
+    .sync-status.err { color: var(--danger); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-accent  { background: var(--accent); color: #fff; }
+    .btn-danger  { background: var(--danger); color: #fff; }
+    .btn-purple  { background: var(--purple); color: #fff; }
+    .btn-teal    { background: var(--teal); color: #fff; }
+    .btn-rose    { background: var(--rose); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .major-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .major-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .major-tab {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .major-tab-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .major-tab-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .major-tab.active-owe { border-color: var(--danger); background: #fff8f7; }
+    .major-tab.active-owe .major-tab-title { color: #b83725; }
+
+    .major-tab.active-beh { border-color: var(--purple); background: #f8f6ff; }
+    .major-tab.active-beh .major-tab-title { color: #5238d6; }
+
+    .major-tab.active-att { border-color: var(--teal); background: #f2fbfc; }
+    .major-tab.active-att .major-tab-title { color: #146975; }
+
+    .major-tab.active-mer { border-color: var(--success); background: #f2fbf8; }
+    .major-tab.active-mer .major-tab-title { color: #1a6e63; }
+
+    .major-tab.active-hom { border-color: var(--rose); background: #fff5f9; }
+    .major-tab.active-hom .major-tab-title { color: #ad3769; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .quick-select-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .student-btn {
+      background: #f9f6f1;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 4px;
+      text-align: center;
+      color: var(--text);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+    }
+
+    .student-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(79, 134, 184, 0.28);
+    }
+
+    .student-num {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .student-name {
+      font-size: 0.74rem;
+      margin-top: 1px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.92;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    .selected-preview {
+      background: #f4f8fc;
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .form-section {
+      margin-bottom: 12px;
+    }
+
+    .form-section label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 20px;
+      background: #f4efe8;
+      border: 1.5px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chip.active-red    { background: var(--danger); color: #fff; border-color: #bd4130; }
+    .chip.active-blue   { background: var(--primary); color: #fff; border-color: var(--primary-dark); }
+    .chip.active-purple { background: var(--purple); color: #fff; border-color: #5b42d6; }
+    .chip.active-amber  { background: var(--accent); color: #fff; border-color: #d4822e; }
+    .chip.active-teal   { background: var(--teal); color: #fff; border-color: #146975; }
+    .chip.active-green  { background: var(--success); color: #fff; border-color: #1e786d; }
+    .chip.active-rose   { background: var(--rose); color: #fff; border-color: #b53d70; }
+
+    input[type="text"], input[type="url"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: #fff;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .note-box {
+      background: #fffdf8;
+      border: 1.5px solid #e6d7bd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .note-box label {
+      color: #8c6229;
+      margin-bottom: 6px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .record-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      background: #fffefa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .record-item.resolved {
+      opacity: 0.62;
+      background: #f5f5f5;
+    }
+
+    .record-main {
+      flex: 1;
+    }
+
+    .record-top {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .tag-owe      { background: var(--danger-soft); color: #b53726; }
+    .tag-beh      { background: var(--purple-soft); color: #5238d6; }
+    .tag-punish   { background: var(--accent-soft); color: #a85b0c; }
+    .tag-att      { background: var(--teal-soft); color: #146975; }
+    .tag-merit    { background: var(--success-soft); color: #1a6e63; }
+    .tag-hom      { background: var(--rose-soft); color: #ad3769; }
+    .tag-sub      { background: #eef1f5; color: #34495e; }
+    .tag-done     { background: var(--success-soft); color: #1a6e63; }
+    .tag-pending  { background: #fff0ed; color: #c0392b; }
+
+    .record-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-area">
+        <h1>📒 35人班級記錄表</h1>
+        <div id="syncStatus" class="sync-status busy">🔄 正在連接 Google Sheets...</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="pullFromCloud(true)">🔄 立即同步</button>
+        <button class="btn-outline" onclick="openCloudModal()">☁️ 雲端設定</button>
+        <button class="btn-outline" onclick="openNameModal()">✏️ 設定名單</button>
+        <button class="btn-success" onclick="exportAllFiveCSV()">📥 匯出5個Excel表 (CSV)</button>
+        <button class="btn-outline" onclick="exportBackup()">💾 備份</button>
+        <button class="btn-outline" onclick="document.getElementById('importFile').click()">📂 還原</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </header>
+
+    <!-- 五大種類切換分頁 -->
+    <div class="major-tabs">
+      <button type="button" id="tabOwe" class="major-tab active-owe" onclick="switchMajorTab('owe')">
+        <span class="major-tab-title">1️⃣ 欠記錄</span>
+        <span class="major-tab-desc">7科｜6項欠項</span>
+      </button>
+      <button type="button" id="tabBeh" class="major-tab" onclick="switchMajorTab('behavior')">
+        <span class="major-tab-title">2️⃣ 各科任行為記錄</span>
+        <span class="major-tab-desc">12科｜10行為｜8處分</span>
+      </button>
+      <button type="button" id="tabAtt" class="major-tab" onclick="switchMajorTab('attendance')">
+        <span class="major-tab-title">3️⃣ 缺勤記錄</span>
+        <span class="major-tab-desc">6原因｜1–7堂</span>
+      </button>
+      <button type="button" id="tabMer" class="major-tab" onclick="switchMajorTab('merit')">
+        <span class="major-tab-title">4️⃣ 功</span>
+        <span class="major-tab-desc">優點／小功／大功</span>
+      </button>
+      <button type="button" id="tabHom" class="major-tab" onclick="switchMajorTab('homeroom')">
+        <span class="major-tab-title">5️⃣ 班主任記錄</span>
+        <span class="major-tab-desc">5項問題類別</span>
+      </button>
+    </div>
+
+    <div class="main-grid">
+      <!-- 左側：35人多選區 -->
+      <div class="card">
+        <div class="card-header">
+          <h2>揀選學號（可一次過揀多位，分開獨立記錄）</h2>
+          <button class="btn-outline btn-xs" onclick="clearSelectedStudents()">取消全選</button>
+        </div>
+
+        <div class="quick-select-bar">
+          <button type="button" class="btn-outline btn-xs" onclick="selectRange(1, 10)">1–10號</button>
+          <button type="button" class="btn-outline btn-xs" onclick="selectRange(11, 20)">11–20號</button>
+          <button type="button" class="btn-outline btn-xs" onclick="selectRange(21, 30)">21–30號</button>
+          <button type="button" class="btn-outline btn-xs" onclick="selectRange(31, 35)">31–35號</button>
+        </div>
+
+        <div class="student-grid" id="studentGrid"></div>
+      </div>
+
+      <!-- 右側：表單區 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 id="formTitle">1️⃣ 欠記錄 — 新增獨立記錄</h2>
+        </div>
+
+        <div class="selected-preview" id="selectedPreview">
+          <span style="color: var(--danger); font-weight: 600;">尚未揀選學號（可點選 1 位或多位）</span>
+        </div>
+
+        <!-- 1️⃣ 欠記錄表單 -->
+        <div id="oweForm">
+          <div class="form-section">
+            <label>科目（7 科，可揀 1 科或唔揀）</label>
+            <div class="chip-group" id="oweSubjectChips">
+              <button type="button" class="chip" data-val="中文">中文</button>
+              <button type="button" class="chip" data-val="英文">英文</button>
+              <button type="button" class="chip" data-val="數學">數學</button>
+              <button type="button" class="chip" data-val="常識">常識</button>
+              <button type="button" class="chip" data-val="公民">公民</button>
+              <button type="button" class="chip" data-val="普通話">普通話</button>
+              <button type="button" class="chip" data-val="其他">其他</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>欠項類別（6 項，必選）</label>
+            <div class="chip-group" id="oweTypeChips">
+              <button type="button" class="chip active-red" data-val="欠功課">欠功課</button>
+              <button type="button" class="chip" data-val="欠簽改">欠簽改</button>
+              <button type="button" class="chip" data-val="欠文具">欠文具</button>
+              <button type="button" class="chip" data-val="欠書">欠書</button>
+              <button type="button" class="chip" data-val="服飾">服飾</button>
+              <button type="button" class="chip" data-val="欠回條">欠回條</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>日期</label>
+            <input type="date" id="oweDateInput" />
+          </div>
+
+          <div class="form-section note-box">
+            <label for="oweNoteInput">✏️ 備註欄</label>
+            <input type="text" id="oweNoteInput" placeholder="輸入具體備註..." />
+          </div>
+
+          <button class="btn-danger" style="width:100%; padding:13px; font-size:1rem;" onclick="addOweRecords()">
+            ➕ 新增「1️⃣ 欠記錄」（每位同學各自一條）
+          </button>
+        </div>
+
+        <!-- 2️⃣ 各科任行為記錄表單 -->
+        <div id="behaviorForm" style="display:none;">
+          <div class="form-section">
+            <label>科目（12 科）</label>
+            <div class="chip-group" id="behSubjectChips">
+              <button type="button" class="chip active-blue" data-val="中文">中文</button>
+              <button type="button" class="chip" data-val="英文">英文</button>
+              <button type="button" class="chip" data-val="數學">數學</button>
+              <button type="button" class="chip" data-val="常識">常識</button>
+              <button type="button" class="chip" data-val="普通話">普通話</button>
+              <button type="button" class="chip" data-val="美術">美術</button>
+              <button type="button" class="chip" data-val="音樂">音樂</button>
+              <button type="button" class="chip" data-val="體育">體育</button>
+              <button type="button" class="chip" data-val="公民">公民</button>
+              <button type="button" class="chip" data-val="勞作">勞作</button>
+              <button type="button" class="chip" data-val="英會">英會</button>
+              <button type="button" class="chip" data-val="作文">作文</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>學生行為（10 項，必選）</label>
+            <div class="chip-group" id="behActionChips">
+              <button type="button" class="chip active-purple" data-val="睡覺">睡覺</button>
+              <button type="button" class="chip" data-val="不做堂課">不做堂課</button>
+              <button type="button" class="chip" data-val="多言">多言</button>
+              <button type="button" class="chip" data-val="對老師不禮貌">對老師不禮貌</button>
+              <button type="button" class="chip" data-val="粗言">粗言</button>
+              <button type="button" class="chip" data-val="拍打">拍打</button>
+              <button type="button" class="chip" data-val="手機">手機</button>
+              <button type="button" class="chip" data-val="傳拋">傳拋</button>
+              <button type="button" class="chip" data-val="企圖傷人">企圖傷人</button>
+              <button type="button" class="chip" data-val="離位">離位</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>處分（8 項，可揀 1 項或唔揀）</label>
+            <div class="chip-group" id="behPunishChips">
+              <button type="button" class="chip" data-val="一警告">一警告</button>
+              <button type="button" class="chip" data-val="一小過">一小過</button>
+              <button type="button" class="chip" data-val="二小過">二小過</button>
+              <button type="button" class="chip" data-val="三小過">三小過</button>
+              <button type="button" class="chip" data-val="一大過">一大過</button>
+              <button type="button" class="chip" data-val="一缺點">一缺點</button>
+              <button type="button" class="chip" data-val="二缺點">二缺點</button>
+              <button type="button" class="chip" data-val="三缺點">三缺點</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>日期</label>
+            <input type="date" id="behDateInput" />
+          </div>
+
+          <div class="form-section note-box">
+            <label for="behNoteInput">✏️ 備註欄</label>
+            <input type="text" id="behNoteInput" placeholder="輸入補充說明..." />
+          </div>
+
+          <button class="btn-purple" style="width:100%; padding:13px; font-size:1rem;" onclick="addBehaviorRecords()">
+            ➕ 新增「2️⃣ 各科任行為記錄」（每位同學各自一條）
+          </button>
+        </div>
+
+        <!-- 3️⃣ 缺勤記錄表單 -->
+        <div id="attendanceForm" style="display:none;">
+          <div class="form-section">
+            <label>日期</label>
+            <input type="date" id="attDateInput" />
+          </div>
+
+          <div class="form-section">
+            <label>缺勤原因（必選）</label>
+            <div class="chip-group" id="attReasonChips">
+              <button type="button" class="chip active-teal" data-val="事假">事假</button>
+              <button type="button" class="chip" data-val="病假">病假</button>
+              <button type="button" class="chip" data-val="公假">公假</button>
+              <button type="button" class="chip" data-val="曠課">曠課</button>
+              <button type="button" class="chip" data-val="遲到">遲到</button>
+              <button type="button" class="chip" data-val="遲到超過15分鐘">遲到超過15分鐘</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>節數（可揀 1 項或唔揀，再按一次可取消）</label>
+            <div class="chip-group" id="attPeriodChips">
+              <button type="button" class="chip" data-val="一堂">一堂</button>
+              <button type="button" class="chip" data-val="兩堂">兩堂</button>
+              <button type="button" class="chip" data-val="三堂">三堂</button>
+              <button type="button" class="chip" data-val="四堂">四堂</button>
+              <button type="button" class="chip" data-val="五堂">五堂</button>
+              <button type="button" class="chip" data-val="六堂">六堂</button>
+              <button type="button" class="chip" data-val="七堂">七堂</button>
+            </div>
+          </div>
+
+          <div class="form-section note-box">
+            <label for="attNoteInput">✏️ 備註欄</label>
+            <input type="text" id="attNoteInput" placeholder="例如：已交醫生紙、家長已請假、早退..." />
+          </div>
+
+          <button class="btn-teal" style="width:100%; padding:13px; font-size:1rem;" onclick="addAttendanceRecords()">
+            ➕ 新增「3️⃣ 缺勤記錄」（每位同學各自一條）
+          </button>
+        </div>
+
+        <!-- 4️⃣ 功表單 -->
+        <div id="meritForm" style="display:none;">
+          <div class="form-section">
+            <label>日期</label>
+            <input type="date" id="merDateInput" />
+          </div>
+
+          <div class="form-section">
+            <label>獎勵項目（必選）</label>
+            <div class="chip-group" id="merAwardChips">
+              <button type="button" class="chip active-green" data-val="一優點">一優點</button>
+              <button type="button" class="chip" data-val="兩優點">兩優點</button>
+              <button type="button" class="chip" data-val="三優點">三優點</button>
+              <button type="button" class="chip" data-val="一小功">一小功</button>
+              <button type="button" class="chip" data-val="二小功">二小功</button>
+              <button type="button" class="chip" data-val="三小功">三小功</button>
+              <button type="button" class="chip" data-val="一大功">一大功</button>
+              <button type="button" class="chip" data-val="二大功">二大功</button>
+              <button type="button" class="chip" data-val="三大功">三大功</button>
+            </div>
+          </div>
+
+          <div class="form-section note-box">
+            <label for="merNoteInput">✏️ 備註欄</label>
+            <input type="text" id="merNoteInput" placeholder="例如：熱心助人、比賽獲獎、拾遺不昧..." />
+          </div>
+
+          <button class="btn-success" style="width:100%; padding:13px; font-size:1rem;" onclick="addMeritRecords()">
+            ➕ 新增「4️⃣ 功」（每位同學各自一條）
+          </button>
+        </div>
+
+        <!-- 5️⃣ 班主任記錄表單 -->
+        <div id="homeroomForm" style="display:none;">
+          <div class="form-section">
+            <label>日期</label>
+            <input type="date" id="homDateInput" />
+          </div>
+
+          <div class="form-section">
+            <label>問題類別（5 項，必選）</label>
+            <div class="chip-group" id="homCategoryChips">
+              <button type="button" class="chip active-rose" data-val="觸碰他人身體">觸碰他人身體</button>
+              <button type="button" class="chip" data-val="粗言">粗言</button>
+              <button type="button" class="chip" data-val="對待同學不友善">對待同學不友善</button>
+              <button type="button" class="chip" data-val="課間離開座位">課間離開座位</button>
+              <button type="button" class="chip" data-val="其他">其他</button>
+            </div>
+          </div>
+
+          <div class="form-section note-box">
+            <label for="homNoteInput">✏️ 備註欄</label>
+            <input type="text" id="homNoteInput" placeholder="輸入班主任跟進或具體情況..." />
+          </div>
+
+          <button class="btn-rose" style="width:100%; padding:13px; font-size:1rem;" onclick="addHomeroomRecords()">
+            ➕ 新增「5️⃣ 班主任記錄」（每位同學各自一條）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下方：獨立記錄明細 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 id="listHeading">📋 1️⃣ 欠記錄明細（共 <span id="recordCount">0</span> 筆獨立記錄）</h2>
+        <span style="font-size:0.82rem; color:var(--muted);">已內置 Google Sheets 同步網址，iPad 與 iPhone 共用同一資料庫</span>
+      </div>
+
+      <div class="filter-bar">
+        <select id="filterStudent" onchange="renderRecords()">
+          <option value="all">全部學號 (1–35號)</option>
+        </select>
+
+        <select id="filterCol2" onchange="renderRecords()">
+          <option value="all">全部選項</option>
+        </select>
+
+        <select id="filterCol3" onchange="renderRecords()">
+          <option value="all">全部選項</option>
+        </select>
+
+        <select id="filterCol4" onchange="renderRecords()">
+          <option value="all">全部狀態</option>
+        </select>
+      </div>
+
+      <div class="form-section" style="margin-bottom: 10px;">
+        <input type="text" id="filterKeyword" placeholder="搜尋日期 (YYYY-MM-DD) 或備註關鍵字..." oninput="renderRecords()" />
+      </div>
+
+      <div class="record-list" id="recordList"></div>
+    </div>
+  </div>
+
+  <!-- 名單設定彈窗 -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">✏️ 設定 1–35 號學生姓名／簡稱</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:-6px;">
+        每行一位（第 1 行 = 1 號，第 35 行 = 35 號）。建議填座號或簡稱以保障私隱。
+      </p>
+      <textarea id="nameTextarea" rows="10"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn-outline" onclick="closeNameModal()">取消</button>
+        <button class="btn-primary" onclick="saveNames()">儲存並同步至雲端</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 雲端同步網址設定彈窗 -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">☁️ 設定 Google Sheets 同步網址</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:-6px;">
+        已預設你嘅 Google Apps Script 網址（<code>/exec</code>）。如日後重新部署新網址，可在此修改或重設回預設值。
+      </p>
+      <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px;">
+        <button class="btn-outline" onclick="resetDefaultCloudUrl()">重設為預設網址</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-outline" onclick="closeCloudModal()">取消</button>
+          <button class="btn-primary" onclick="saveCloudUrl()">儲存並立即連線</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycby1lSid6MoQ5fK9i_QPio-SAJZpg_oG8vtDD_WRrHi_6YqfsZ5wMoGG-Cg_EP29oqUE/exec';
+    const STORAGE_API_URL = 'class35_cloud_api_url';
+    const STORAGE_STUDENTS = 'class35_v6_students';
+    const STORAGE_OWE = 'class35_v6_owe';
+    const STORAGE_BEH = 'class35_v6_beh';
+    const STORAGE_ATT = 'class35_v6_att';
+    const STORAGE_MER = 'class35_v6_mer';
+    const STORAGE_HOM = 'class35_v6_hom';
+
+    const OWE_SUBJECTS = ['中文', '英文', '數學', '常識', '公民', '普通話', '其他'];
+    const OWE_TYPES = ['欠功課', '欠簽改', '欠文具', '欠書', '服飾', '欠回條'];
+
+    const BEH_SUBJECTS = ['中文', '英文', '數學', '常識', '普通話', '美術', '音樂', '體育', '公民', '勞作', '英會', '作文'];
+    const BEH_ACTIONS = ['睡覺', '不做堂課', '多言', '對老師不禮貌', '粗言', '拍打', '手機', '傳拋', '企圖傷人', '離位'];
+    const BEH_PUNISHMENTS = ['一警告', '一小過', '二小過', '三小過', '一大過', '一缺點', '二缺點', '三缺點'];
+
+    const ATT_REASONS = ['事假', '病假', '公假', '曠課', '遲到', '遲到超過15分鐘'];
+    const ATT_PERIODS = ['一堂', '兩堂', '三堂', '四堂', '五堂', '六堂', '七堂'];
+
+    const MER_AWARDS = ['一優點', '兩優點', '三優點', '一小功', '二小功', '三小功', '一大功', '二大功', '三大功'];
+
+    const HOM_CATEGORIES = ['觸碰他人身體', '粗言', '對待同學不友善', '課間離開座位', '其他'];
+
+    let apiUrl = localStorage.getItem(STORAGE_API_URL) || DEFAULT_API_URL;
+    let students = [];
+    let oweRecords = [];
+    let behRecords = [];
+    let attRecords = [];
+    let merRecords = [];
+    let homRecords = [];
+
+    let currentTab = 'owe';
+    let selectedSeats = new Set();
+    let isSyncing = false;
+
+    let oweSubject = '';
+    let oweType = '欠功課';
+
+    let behSubject = '中文';
+    let behAction = '睡覺';
+    let behPunish = '';
+
+    let attReason = '事假';
+    let attPeriod = '';
+
+    let merAward = '一優點';
+    let homCategory = '觸碰他人身體';
+
+    function setSyncStatus(text, type = '') {
+      const el = document.getElementById('syncStatus');
+      el.textContent = text;
+      el.className = 'sync-status' + (type ? ` ${type}` : '');
+    }
+
+    function init() {
+      const savedStudents = localStorage.getItem(STORAGE_STUDENTS);
+      students = savedStudents
+        ? JSON.parse(savedStudents)
+        : Array.from({ length: 35 }, (_, i) => ({ seat: i + 1, name: `${i + 1}號` }));
+
+      oweRecords = JSON.parse(localStorage.getItem(STORAGE_OWE) || '[]');
+      behRecords = JSON.parse(localStorage.getItem(STORAGE_BEH) || '[]');
+      attRecords = JSON.parse(localStorage.getItem(STORAGE_ATT) || '[]');
+      merRecords = JSON.parse(localStorage.getItem(STORAGE_MER) || '[]');
+      homRecords = JSON.parse(localStorage.getItem(STORAGE_HOM) || '[]');
+
+      const today = new Date().toISOString().split('T')[0];
+      ['oweDateInput', 'behDateInput', 'attDateInput', 'merDateInput', 'homDateInput'].forEach(id => {
+        document.getElementById(id).value = today;
+      });
+
+      bindChips();
+      populateStudentFilter();
+      syncFilterOptions();
+      renderStudents();
+      renderSelectedPreview();
+      renderRecords();
+
+      // 開網頁即自動連線 Google Sheets 同步最新資料
+      pullFromCloud(false);
+
+      // 每 15 秒自動從 Google Sheets 拉取最新資料，確保 iPad 與 iPhone 保持同步
+      setInterval(() => {
+        if (apiUrl && !document.hidden) {
+          pullFromCloud(false);
+        }
+      }, 15000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && apiUrl) {
+          pullFromCloud(false);
+        }
+      });
+    }
+
+    function saveLocalCache() {
+      localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students));
+      localStorage.setItem(STORAGE_OWE, JSON.stringify(oweRecords));
+      localStorage.setItem(STORAGE_BEH, JSON.stringify(behRecords));
+      localStorage.setItem(STORAGE_ATT, JSON.stringify(attRecords));
+      localStorage.setItem(STORAGE_MER, JSON.stringify(merRecords));
+      localStorage.setItem(STORAGE_HOM, JSON.stringify(homRecords));
+    }
+
+    async function pullFromCloud(manual = false) {
+      if (!apiUrl) {
+        apiUrl = DEFAULT_API_URL;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncStatus('🔄 正在與 Google Sheets 同步...', 'busy');
+
+      try {
+        const res = await fetch(`${apiUrl}?t=${Date.now()}`, { method: 'GET' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '讀取失敗');
+
+        if (Array.isArray(data.students) && data.students.length) students = data.students;
+        oweRecords = (data.oweRecords || []).reverse();
+        behRecords = (data.behRecords || []).reverse();
+        attRecords = (data.attRecords || []).reverse();
+        merRecords = (data.merRecords || []).reverse();
+        homRecords = (data.homRecords || []).reverse();
+
+        saveLocalCache();
+        populateStudentFilter();
+        renderStudents();
+        renderSelectedPreview();
+        renderRecords();
+
+        const nowStr = new Date().toTimeString().slice(0, 8);
+        setSyncStatus(`✅ 已與 Google Sheets 同步（${nowStr}）`, 'ok');
+      } catch (err) {
+        setSyncStatus(`⚠️ 同步失敗（目前顯示本機快取）：${err.message}`, 'err');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushToCloud(payload) {
+      saveLocalCache();
+      if (!apiUrl) {
+        apiUrl = DEFAULT_API_URL;
+      }
+      setSyncStatus('☁️ 正在儲存至 Google Sheets...', 'busy');
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '寫入失敗');
+        const nowStr = new Date().toTimeString().slice(0, 8);
+        setSyncStatus(`✅ 已即時儲存至 Google Sheets（${nowStr}）`, 'ok');
+      } catch (err) {
+        setSyncStatus(`⚠️ 雲端寫入失敗，請按「立即同步」重試：${err.message}`, 'err');
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloudUrlInput').value = apiUrl;
+      document.getElementById('cloudModal').classList.add('show');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.remove('show');
+    }
+
+    function resetDefaultCloudUrl() {
+      document.getElementById('cloudUrlInput').value = DEFAULT_API_URL;
+    }
+
+    function saveCloudUrl() {
+      const val = document.getElementById('cloudUrlInput').value.trim();
+      if (!val || !val.startsWith('https://')) {
+        alert('請輸入正確嘅 https:// 網頁應用程式網址！');
+        return;
+      }
+      apiUrl = val;
+      localStorage.setItem(STORAGE_API_URL, apiUrl);
+      closeCloudModal();
+      pullFromCloud(true);
+    }
+
+    function bindChips() {
+      document.querySelectorAll('#oweSubjectChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (oweSubject === btn.dataset.val) {
+            oweSubject = '';
+            btn.classList.remove('active-blue');
+          } else {
+            document.querySelectorAll('#oweSubjectChips .chip').forEach(b => b.classList.remove('active-blue'));
+            btn.classList.add('active-blue');
+            oweSubject = btn.dataset.val;
+          }
+        });
+      });
+
+      document.querySelectorAll('#oweTypeChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#oweTypeChips .chip').forEach(b => b.classList.remove('active-red'));
+          btn.classList.add('active-red');
+          oweType = btn.dataset.val;
+        });
+      });
+
+      document.querySelectorAll('#behSubjectChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#behSubjectChips .chip').forEach(b => b.classList.remove('active-blue'));
+          btn.classList.add('active-blue');
+          behSubject = btn.dataset.val;
+        });
+      });
+
+      document.querySelectorAll('#behActionChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#behActionChips .chip').forEach(b => b.classList.remove('active-purple'));
+          btn.classList.add('active-purple');
+          behAction = btn.dataset.val;
+        });
+      });
+
+      document.querySelectorAll('#behPunishChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (behPunish === btn.dataset.val) {
+            behPunish = '';
+            btn.classList.remove('active-amber');
+          } else {
+            document.querySelectorAll('#behPunishChips .chip').forEach(b => b.classList.remove('active-amber'));
+            btn.classList.add('active-amber');
+            behPunish = btn.dataset.val;
+          }
+        });
+      });
+
+      document.querySelectorAll('#attReasonChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#attReasonChips .chip').forEach(b => b.classList.remove('active-teal'));
+          btn.classList.add('active-teal');
+          attReason = btn.dataset.val;
+        });
+      });
+
+      document.querySelectorAll('#attPeriodChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (attPeriod === btn.dataset.val) {
+            attPeriod = '';
+            btn.classList.remove('active-blue');
+          } else {
+            document.querySelectorAll('#attPeriodChips .chip').forEach(b => b.classList.remove('active-blue'));
+            btn.classList.add('active-blue');
+            attPeriod = btn.dataset.val;
+          }
+        });
+      });
+
+      document.querySelectorAll('#merAwardChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#merAwardChips .chip').forEach(b => b.classList.remove('active-green'));
+          btn.classList.add('active-green');
+          merAward = btn.dataset.val;
+        });
+      });
+
+      document.querySelectorAll('#homCategoryChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#homCategoryChips .chip').forEach(b => b.classList.remove('active-rose'));
+          btn.classList.add('active-rose');
+          homCategory = btn.dataset.val;
+        });
+      });
+    }
+
+    function switchMajorTab(tab) {
+      currentTab = tab;
+      const tabMap = {
+        owe:        { btn: 'tabOwe', cls: 'active-owe', form: 'oweForm',        title: '1️⃣ 欠記錄 — 新增獨立記錄' },
+        behavior:   { btn: 'tabBeh', cls: 'active-beh', form: 'behaviorForm',   title: '2️⃣ 各科任行為記錄 — 新增獨立記錄' },
+        attendance: { btn: 'tabAtt', cls: 'active-att', form: 'attendanceForm', title: '3️⃣ 缺勤記錄 — 新增獨立記錄' },
+        merit:      { btn: 'tabMer', cls: 'active-mer', form: 'meritForm',      title: '4️⃣ 功 — 新增獨立記錄' },
+        homeroom:   { btn: 'tabHom', cls: 'active-hom', form: 'homeroomForm',   title: '5️⃣ 班主任記錄 — 新增獨立記錄' }
+      };
+
+      Object.keys(tabMap).forEach(k => {
+        const el = document.getElementById(tabMap[k].btn);
+        el.classList.remove('active-owe', 'active-beh', 'active-att', 'active-mer', 'active-hom');
+        document.getElementById(tabMap[k].form).style.display = (k === tab) ? 'block' : 'none';
+      });
+
+      document.getElementById(tabMap[tab].btn).classList.add(tabMap[tab].cls);
+      document.getElementById('formTitle').textContent = tabMap[tab].title;
+
+      syncFilterOptions();
+      renderStudents();
+      renderRecords();
+    }
+
+    function syncFilterOptions() {
+      const f2 = document.getElementById('filterCol2');
+      const f3 = document.getElementById('filterCol3');
+      const f4 = document.getElementById('filterCol4');
+
+      f2.style.display = '';
+      f3.style.display = '';
+      f4.style.display = '';
+
+      if (currentTab === 'owe') {
+        f2.innerHTML = '<option value="all">全部科目</option>' +
+          OWE_SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('') +
+          '<option value="無科目">（無科目）</option>';
+        f3.innerHTML = '<option value="all">全部欠項</option>' +
+          OWE_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
+        f4.innerHTML = '<option value="all">全部狀態</option><option value="pending">🔴 未處理／未交</option><option value="done">🟢 已處理／已交</option>';
+      } else if (currentTab === 'behavior') {
+        f2.innerHTML = '<option value="all">全部科任科目</option>' +
+          BEH_SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+        f3.innerHTML = '<option value="all">全部行為</option>' +
+          BEH_ACTIONS.map(a => `<option value="${a}">${a}</option>`).join('');
+        f4.innerHTML = '<option value="all">全部處分</option>' +
+          BEH_PUNISHMENTS.map(p => `<option value="${p}">${p}</option>`).join('') +
+          '<option value="無處分">（無處分）</option>';
+      } else if (currentTab === 'attendance') {
+        f2.innerHTML = '<option value="all">全部缺勤原因</option>' +
+          ATT_REASONS.map(r => `<option value="${r}">${r}</option>`).join('');
+        f3.innerHTML = '<option value="all">全部節數</option>' +
+          ATT_PERIODS.map(p => `<option value="${p}">${p}</option>`).join('') +
+          '<option value="無節數">（無節數）</option>';
+        f4.style.display = 'none';
+      } else if (currentTab === 'merit') {
+        f2.innerHTML = '<option value="all">全部獎勵項目</option>' +
+          MER_AWARDS.map(a => `<option value="${a}">${a}</option>`).join('');
+        f3.style.display = 'none';
+        f4.style.display = 'none';
+      } else {
+        f2.innerHTML = '<option value="all">全部問題類別</option>' +
+          HOM_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        f3.style.display = 'none';
+        f4.style.display = 'none';
+      }
+    }
+
+    function populateStudentFilter() {
+      const sel = document.getElementById('filterStudent');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="all">全部學號 (1–35號)</option>';
+      students.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.seat;
+        opt.textContent = `${s.seat}號 (${s.name})`;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    }
+
+    function toggleSeat(seat) {
+      if (selectedSeats.has(seat)) selectedSeats.delete(seat);
+      else selectedSeats.add(seat);
+      renderStudents();
+      renderSelectedPreview();
+    }
+
+    function selectRange(start, end) {
+      for (let i = start; i <= end; i++) selectedSeats.add(i);
+      renderStudents();
+      renderSelectedPreview();
+    }
+
+    function clearSelectedStudents() {
+      selectedSeats.clear();
+      renderStudents();
+      renderSelectedPreview();
+    }
+
+    function renderSelectedPreview() {
+      const box = document.getElementById('selectedPreview');
+      if (selectedSeats.size === 0) {
+        box.innerHTML = '<span style="color: var(--danger); font-weight: 600;">尚未揀選學號（可點選 1 位或多位）</span>';
+        return;
+      }
+      const sorted = [...selectedSeats].sort((a, b) => a - b);
+      box.innerHTML = `<strong>已揀 ${sorted.length} 位（將各自獨立記錄）：</strong> ` + sorted.map(seat => {
+        const st = students.find(s => s.seat === seat);
+        return `<span class="tag tag-sub">${seat}號 ${st ? st.name : ''}</span>`;
+      }).join(' ');
+    }
+
+    function renderStudents() {
+      const grid = document.getElementById('studentGrid');
+      grid.innerHTML = '';
+
+      students.forEach(s => {
+        let count = 0;
+        if (currentTab === 'owe') count = oweRecords.filter(r => r.seat === s.seat && !r.resolved).length;
+        else if (currentTab === 'behavior') count = behRecords.filter(r => r.seat === s.seat).length;
+        else if (currentTab === 'attendance') count = attRecords.filter(r => r.seat === s.seat).length;
+        else if (currentTab === 'merit') count = merRecords.filter(r => r.seat === s.seat).length;
+        else if (currentTab === 'homeroom') count = homRecords.filter(r => r.seat === s.seat).length;
+
+        const isSel = selectedSeats.has(s.seat);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'student-btn' + (isSel ? ' selected' : '');
+        btn.onclick = () => toggleSeat(s.seat);
+
+        btn.innerHTML = `
+          <span class="student-num">${s.seat}</span>
+          <span class="student-name">${s.name}</span>
+          ${count > 0 ? `<span class="badge-dot">${count}</span>` : ''}
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function genId(idx) {
+      return `${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function getStudentName(seat) {
+      const st = students.find(s => s.seat === seat);
+      return st ? st.name : `${seat}號`;
+    }
+
+    function addOweRecords() {
+      if (selectedSeats.size === 0) { alert('請先揀選最少一位學號！'); return; }
+      const dateVal = document.getElementById('oweDateInput').value || new Date().toISOString().split('T')[0];
+      const noteVal = document.getElementById('oweNoteInput').value.trim();
+      const newItems = [...selectedSeats].sort((a, b) => a - b).map((seat, idx) => ({
+        id: genId(idx), seat, name: getStudentName(seat), subject: oweSubject, type: oweType, date: dateVal, note: noteVal, resolved: false
+      }));
+      oweRecords = [...newItems.slice().reverse(), ...oweRecords];
+      document.getElementById('oweNoteInput').value = '';
+      clearSelectedStudents();
+      renderRecords();
+      pushToCloud({ action: 'addRecords', category: 'owe', records: newItems });
+    }
+
+    function addBehaviorRecords() {
+      if (selectedSeats.size === 0) { alert('請先揀選最少一位學號！'); return; }
+      const dateVal = document.getElementById('behDateInput').value || new Date().toISOString().split('T')[0];
+      const noteVal = document.getElementById('behNoteInput').value.trim();
+      const newItems = [...selectedSeats].sort((a, b) => a - b).map((seat, idx) => ({
+        id: genId(idx), seat, name: getStudentName(seat), subject: behSubject, action: behAction, punishment: behPunish, date: dateVal, note: noteVal
+      }));
+      behRecords = [...newItems.slice().reverse(), ...behRecords];
+      document.getElementById('behNoteInput').value = '';
+      clearSelectedStudents();
+      renderRecords();
+      pushToCloud({ action: 'addRecords', category: 'behavior', records: newItems });
+    }
+
+    function addAttendanceRecords() {
+      if (selectedSeats.size === 0) { alert('請先揀選最少一位學號！'); return; }
+      const dateVal = document.getElementById('attDateInput').value || new Date().toISOString().split('T')[0];
+      const noteVal = document.getElementById('attNoteInput').value.trim();
+      const newItems = [...selectedSeats].sort((a, b) => a - b).map((seat, idx) => ({
+        id: genId(idx), seat, name: getStudentName(seat), date: dateVal, reason: attReason, period: attPeriod, note: noteVal
+      }));
+      attRecords = [...newItems.slice().reverse(), ...attRecords];
+      document.getElementById('attNoteInput').value = '';
+      clearSelectedStudents();
+      renderRecords();
+      pushToCloud({ action: 'addRecords', category: 'attendance', records: newItems });
+    }
+
+    function addMeritRecords() {
+      if (selectedSeats.size === 0) { alert('請先揀選最少一位學號！'); return; }
+      const dateVal = document.getElementById('merDateInput').value || new Date().toISOString().split('T')[0];
+      const noteVal = document.getElementById('merNoteInput').value.trim();
+      const newItems = [...selectedSeats].sort((a, b) => a - b).map((seat, idx) => ({
+        id: genId(idx), seat, name: getStudentName(seat), date: dateVal, award: merAward, note: noteVal
+      }));
+      merRecords = [...newItems.slice().reverse(), ...merRecords];
+      document.getElementById('merNoteInput').value = '';
+      clearSelectedStudents();
+      renderRecords();
+      pushToCloud({ action: 'addRecords', category: 'merit', records: newItems });
+    }
+
+    function addHomeroomRecords() {
+      if (selectedSeats.size === 0) { alert('請先揀選最少一位學號！'); return; }
+      const dateVal = document.getElementById('homDateInput').value || new Date().toISOString().split('T')[0];
+      const noteVal = document.getElementById('homNoteInput').value.trim();
+      const newItems = [...selectedSeats].sort((a, b) => a - b).map((seat, idx) => ({
+        id: genId(idx), seat, name: getStudentName(seat), date: dateVal, category: homCategory, note: noteVal
+      }));
+      homRecords = [...newItems.slice().reverse(), ...homRecords];
+      document.getElementById('homNoteInput').value = '';
+      clearSelectedStudents();
+      renderRecords();
+      pushToCloud({ action: 'addRecords', category: 'homeroom', records: newItems });
+    }
+
+    function toggleOweResolved(id) {
+      const rec = oweRecords.find(r => String(r.id) === String(id));
+      if (rec) {
+        rec.resolved = !rec.resolved;
+        renderStudents();
+        renderRecords();
+        pushToCloud({ action: 'toggleOweResolved', id: String(id), resolved: rec.resolved });
+      }
+    }
+
+    function deleteRecord(kind, id) {
+      if (!confirm('確定要刪除呢筆獨立記錄嗎？')) return;
+      const sid = String(id);
+      const catMap = { owe: 'owe', beh: 'behavior', att: 'attendance', mer: 'merit', hom: 'homeroom' };
+      if (kind === 'owe') oweRecords = oweRecords.filter(r => String(r.id) !== sid);
+      else if (kind === 'beh') behRecords = behRecords.filter(r => String(r.id) !== sid);
+      else if (kind === 'att') attRecords = attRecords.filter(r => String(r.id) !== sid);
+      else if (kind === 'mer') merRecords = merRecords.filter(r => String(r.id) !== sid);
+      else if (kind === 'hom') homRecords = homRecords.filter(r => String(r.id) !== sid);
+      renderStudents();
+      renderRecords();
+      pushToCloud({ action: 'deleteRecord', category: catMap[kind], id: sid });
+    }
+
+    function renderRecords() {
+      const stuVal = document.getElementById('filterStudent').value;
+      const c2 = document.getElementById('filterCol2').value;
+      const c3 = document.getElementById('filterCol3').value;
+      const c4 = document.getElementById('filterCol4').value;
+      const kw = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+      const heading = document.getElementById('listHeading');
+      const list = document.getElementById('recordList');
+      list.innerHTML = '';
+
+      let items = [];
+
+      if (currentTab === 'owe') {
+        items = oweRecords.filter(r => {
+          if (stuVal !== 'all' && String(r.seat) !== stuVal) return false;
+          if (c2 !== 'all') {
+            if (c2 === '無科目' && r.subject) return false;
+            if (c2 !== '無科目' && r.subject !== c2) return false;
+          }
+          if (c3 !== 'all' && r.type !== c3) return false;
+          if (c4 === 'pending' && r.resolved) return false;
+          if (c4 === 'done' && !r.resolved) return false;
+          if (kw && !`${r.date} ${r.subject} ${r.type} ${r.note}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+        heading.innerHTML = `📋 1️⃣ 欠記錄明細（共 <span id="recordCount">${items.length}</span> 筆獨立記錄）`;
+        if (!items.length) { list.innerHTML = '<div style="text-align:center;color:#999;padding:24px;">暫無記錄</div>'; return; }
+        items.forEach(r => {
+          const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+          const div = document.createElement('div');
+          div.className = 'record-item' + (r.resolved ? ' resolved' : '');
+          div.innerHTML = `
+            <div class="record-main">
+              <div class="record-top">
+                <span>${r.seat}號 ${st.name}</span>
+                <span class="tag tag-owe">${r.type}</span>
+                ${r.subject ? `<span class="tag tag-sub">${r.subject}</span>` : ''}
+                ${r.resolved ? '<span class="tag tag-done">✓ 已處理／已交</span>' : '<span class="tag tag-pending">未處理／未交</span>'}
+              </div>
+              <div class="record-sub">📅 ${r.date}${r.note ? ` ｜ 📝 備註：${r.note}` : ''}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-xs ${r.resolved ? 'btn-outline' : 'btn-success'}" onclick="toggleOweResolved('${r.id}')">${r.resolved ? '重設未交' : '標記已交'}</button>
+              <button class="btn-xs btn-danger" onclick="deleteRecord('owe', '${r.id}')">刪除</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      } else if (currentTab === 'behavior') {
+        items = behRecords.filter(r => {
+          if (stuVal !== 'all' && String(r.seat) !== stuVal) return false;
+          if (c2 !== 'all' && r.subject !== c2) return false;
+          if (c3 !== 'all' && r.action !== c3) return false;
+          if (c4 !== 'all') {
+            if (c4 === '無處分' && r.punishment) return false;
+            if (c4 !== '無處分' && r.punishment !== c4) return false;
+          }
+          if (kw && !`${r.date} ${r.subject} ${r.action} ${r.punishment} ${r.note}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+        heading.innerHTML = `📋 2️⃣ 各科任行為記錄明細（共 <span id="recordCount">${items.length}</span> 筆獨立記錄）`;
+        if (!items.length) { list.innerHTML = '<div style="text-align:center;color:#999;padding:24px;">暫無記錄</div>'; return; }
+        items.forEach(r => {
+          const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+          const div = document.createElement('div');
+          div.className = 'record-item';
+          div.innerHTML = `
+            <div class="record-main">
+              <div class="record-top">
+                <span>${r.seat}號 ${st.name}</span>
+                <span class="tag tag-sub">${r.subject}</span>
+                <span class="tag tag-beh">${r.action}</span>
+                ${r.punishment ? `<span class="tag tag-punish">處分：${r.punishment}</span>` : ''}
+              </div>
+              <div class="record-sub">📅 ${r.date}${r.note ? ` ｜ 📝 備註：${r.note}` : ''}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-xs btn-danger" onclick="deleteRecord('beh', '${r.id}')">刪除</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      } else if (currentTab === 'attendance') {
+        items = attRecords.filter(r => {
+          if (stuVal !== 'all' && String(r.seat) !== stuVal) return false;
+          if (c2 !== 'all' && r.reason !== c2) return false;
+          if (c3 !== 'all') {
+            if (c3 === '無節數' && r.period) return false;
+            if (c3 !== '無節數' && r.period !== c3) return false;
+          }
+          if (kw && !`${r.date} ${r.reason} ${r.period} ${r.note}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+        heading.innerHTML = `📋 3️⃣ 缺勤記錄明細（共 <span id="recordCount">${items.length}</span> 筆獨立記錄）`;
+        if (!items.length) { list.innerHTML = '<div style="text-align:center;color:#999;padding:24px;">暫無記錄</div>'; return; }
+        items.forEach(r => {
+          const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+          const div = document.createElement('div');
+          div.className = 'record-item';
+          div.innerHTML = `
+            <div class="record-main">
+              <div class="record-top">
+                <span>${r.seat}號 ${st.name}</span>
+                <span class="tag tag-att">${r.reason}</span>
+                ${r.period ? `<span class="tag tag-sub">${r.period}</span>` : ''}
+              </div>
+              <div class="record-sub">📅 ${r.date}${r.note ? ` ｜ 📝 備註：${r.note}` : ''}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-xs btn-danger" onclick="deleteRecord('att', '${r.id}')">刪除</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      } else if (currentTab === 'merit') {
+        items = merRecords.filter(r => {
+          if (stuVal !== 'all' && String(r.seat) !== stuVal) return false;
+          if (c2 !== 'all' && r.award !== c2) return false;
+          if (kw && !`${r.date} ${r.award} ${r.note}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+        heading.innerHTML = `📋 4️⃣ 功明細（共 <span id="recordCount">${items.length}</span> 筆獨立記錄）`;
+        if (!items.length) { list.innerHTML = '<div style="text-align:center;color:#999;padding:24px;">暫無記錄</div>'; return; }
+        items.forEach(r => {
+          const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+          const div = document.createElement('div');
+          div.className = 'record-item';
+          div.innerHTML = `
+            <div class="record-main">
+              <div class="record-top">
+                <span>${r.seat}號 ${st.name}</span>
+                <span class="tag tag-merit">🌟 ${r.award}</span>
+              </div>
+              <div class="record-sub">📅 ${r.date}${r.note ? ` ｜ 📝 備註：${r.note}` : ''}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-xs btn-danger" onclick="deleteRecord('mer', '${r.id}')">刪除</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      } else {
+        items = homRecords.filter(r => {
+          if (stuVal !== 'all' && String(r.seat) !== stuVal) return false;
+          if (c2 !== 'all' && r.category !== c2) return false;
+          if (kw && !`${r.date} ${r.category} ${r.note}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+        heading.innerHTML = `📋 5️⃣ 班主任記錄明細（共 <span id="recordCount">${items.length}</span> 筆獨立記錄）`;
+        if (!items.length) { list.innerHTML = '<div style="text-align:center;color:#999;padding:24px;">暫無記錄</div>'; return; }
+        items.forEach(r => {
+          const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+          const div = document.createElement('div');
+          div.className = 'record-item';
+          div.innerHTML = `
+            <div class="record-main">
+              <div class="record-top">
+                <span>${r.seat}號 ${st.name}</span>
+                <span class="tag tag-hom">${r.category}</span>
+              </div>
+              <div class="record-sub">📅 ${r.date}${r.note ? ` ｜ 📝 備註：${r.note}` : ''}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-xs btn-danger" onclick="deleteRecord('hom', '${r.id}')">刪除</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      }
+    }
+
+    function triggerCSVDownload(filename, headers, rows) {
+      const sorted = [...rows].sort((a, b) => a[0].localeCompare(b[0]) || Number(a[1]) - Number(b[1]));
+      const csvRows = [headers, ...sorted].map(row =>
+        row.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',')
+      );
+      const csvContent = '﻿' + csvRows.join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportAllFiveCSV() {
+      const totalCount = oweRecords.length + behRecords.length + attRecords.length + merRecords.length + homRecords.length;
+      if (!totalCount) {
+        alert('目前未有任何記錄可以匯出！');
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+
+      const exportsList = [
+        {
+          filename: `1_欠記錄_${today}.csv`,
+          headers: ['日期', '學號', '姓名/簡稱', '科目', '欠項類別', '狀態', '備註'],
+          rows: oweRecords.map(r => {
+            const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+            return [r.date, r.seat, st.name, r.subject || '-', r.type, r.resolved ? '已處理/已交' : '未處理/未交', r.note || '-'];
+          })
+        },
+        {
+          filename: `2_各科任行為記錄_${today}.csv`,
+          headers: ['日期', '學號', '姓名/簡稱', '科目', '學生行為', '處分', '備註'],
+          rows: behRecords.map(r => {
+            const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+            return [r.date, r.seat, st.name, r.subject || '-', r.action, r.punishment || '-', r.note || '-'];
+          })
+        },
+        {
+          filename: `3_缺勤記錄_${today}.csv`,
+          headers: ['日期', '學號', '姓名/簡稱', '缺勤原因', '節數', '備註'],
+          rows: attRecords.map(r => {
+            const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+            return [r.date, r.seat, st.name, r.reason, r.period || '-', r.note || '-'];
+          })
+        },
+        {
+          filename: `4_功_${today}.csv`,
+          headers: ['日期', '學號', '姓名/簡稱', '獎勵項目', '備註'],
+          rows: merRecords.map(r => {
+            const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+            return [r.date, r.seat, st.name, r.award, r.note || '-'];
+          })
+        },
+        {
+          filename: `5_班主任記錄_${today}.csv`,
+          headers: ['日期', '學號', '姓名/簡稱', '問題類別', '備註'],
+          rows: homRecords.map(r => {
+            const st = students.find(s => s.seat === r.seat) || { name: `${r.seat}號` };
+            return [r.date, r.seat, st.name, r.category, r.note || '-'];
+          })
+        }
+      ];
+
+      exportsList.forEach((cfg, idx) => {
+        setTimeout(() => {
+          triggerCSVDownload(cfg.filename, cfg.headers, cfg.rows);
+        }, idx * 250);
+      });
+
+      alert('已開始為 1️⃣ 至 5️⃣ 五個種類分別匯出 5 個 CSV 檔案，請留意瀏覽器下載提示！');
+    }
+
+    function openNameModal() {
+      document.getElementById('nameTextarea').value = students.map(s => s.name).join('
+');
+      document.getElementById('nameModal').classList.add('show');
+    }
+
+    function closeNameModal() {
+      document.getElementById('nameModal').classList.remove('show');
+    }
+
+    function saveNames() {
+      const lines = document.getElementById('nameTextarea').value.split('
+');
+      students = Array.from({ length: 35 }, (_, i) => ({
+        seat: i + 1,
+        name: (lines[i] && lines[i].trim()) ? lines[i].trim() : `${i + 1}號`
+      }));
+      populateStudentFilter();
+      renderStudents();
+      renderSelectedPreview();
+      renderRecords();
+      closeNameModal();
+      pushToCloud({ action: 'saveStudents', students });
+    }
+
+    function exportBackup() {
+      const data = { students, oweRecords, behRecords, attRecords, merRecords, homRecords };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `班級記錄備份_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.students) students = data.students;
+          if (data.oweRecords) oweRecords = data.oweRecords;
+          if (data.behRecords) behRecords = data.behRecords;
+          if (data.attRecords) attRecords = data.attRecords;
+          if (data.merRecords) merRecords = data.merRecords;
+          if (data.homRecords) homRecords = data.homRecords;
+          populateStudentFilter();
+          renderStudents();
+          renderSelectedPreview();
+          renderRecords();
+          pushToCloud({
+            action: 'restoreAll',
+            students,
+            oweRecords,
+            behRecords,
+            attRecords,
+            merRecords,
+            homRecords
+          });
+          alert('資料還原並已同步至雲端！');
+        } catch (err) {
+          alert('備份檔格式唔正確！');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    init();
+  </script>
+</body>
+</html>
