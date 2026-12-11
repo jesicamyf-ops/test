@@ -1571,8 +1571,7 @@
     }
 
     function saveNames() {
-      const lines = document.getElementById('nameTextarea').value.split('
-');
+  const lines = document.getElementById('nameTextarea').value.split('\n');
       students = Array.from({ length: 35 }, (_, i) => ({
         seat: i + 1,
         name: (lines[i] && lines[i].trim()) ? lines[i].trim() : `${i + 1}號`
